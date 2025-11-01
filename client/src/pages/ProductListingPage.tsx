@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CartDrawer } from "@/components/CartDrawer";
+import { Footer } from "@/components/Footer";
 
 const fetchProducts = async (): Promise<Product[]> => {
   const response = await fetch("/api/products");
@@ -214,15 +215,9 @@ export function ProductListingPage() {
             </div>
           )}
         </main>
-
-        <footer className="bg-white border-t border-gray-200 mt-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <p className="text-center text-gray-600 text-sm">
-              © 2024 Product Collection. All rights reserved.
-            </p>
-          </div>
-        </footer>
       </div>
+
+      <Footer />
     </>
   );
 }
