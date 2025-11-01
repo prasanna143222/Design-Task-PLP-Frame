@@ -3,7 +3,7 @@ import { ProductCard, type Product } from "@/components/ProductCard";
 import { SEOHead } from "@/components/SEOHead";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, ShoppingBag } from "lucide-react";
+import { AlertCircle, ShoppingBag, Search, User } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/select";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
+import { Input } from "@/components/ui/input";
+import { Link } from "wouter";
 
 const fetchProducts = async (): Promise<Product[]> => {
   const response = await fetch("/api/products");
@@ -49,6 +51,7 @@ export function ProductListingPage() {
 
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("featured");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   const categories = useMemo(() => {
     if (!products) return [];
@@ -63,6 +66,15 @@ export function ProductListingPage() {
       ? products 
       : products.filter(p => p.category === selectedCategory);
 
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(p => 
+        p.title.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query) ||
+        p.category.toLowerCase().includes(query)
+      );
+    }
+
     switch (sortBy) {
       case "price-low":
         return [...filtered].sort((a, b) => a.price - b.price);
@@ -73,7 +85,15 @@ export function ProductListingPage() {
       default:
         return filtered;
     }
-  }, [products, selectedCategory, sortBy]);
+  }, [products, selectedCategory, sortBy, searchQuery]);
+
+  const recommendedProducts = useMemo(() => {
+    if (!products) return [];
+    return products
+      .filter(p => p.rating.rate >= 4.0)
+      .sort((a, b) => b.rating.rate - a.rating.rate)
+      .slice(0, 4);
+  }, [products]);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -113,34 +133,61 @@ export function ProductListingPage() {
       <div className="min-h-screen bg-gray-50">
         <header className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <ShoppingBag className="w-8 h-8 text-blue-600" />
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                  Product Collection
-                </h1>
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ShoppingBag className="w-8 h-8 text-blue-600" />
+                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+                    Product Collection
+                  </h1>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Link href="/profile">
+                    <Button variant="ghost" size="icon" data-testid="profile-button">
+                      <User className="h-5 w-5" />
+                    </Button>
+                  </Link>
+                  <CartDrawer />
+                </div>
               </div>
-              <div className="flex items-center gap-4">
-                {products && (
-                  <p className="text-sm text-gray-600 hidden sm:block">
-                    {filteredAndSortedProducts.length} products available
-                  </p>
-                )}
-                <CartDrawer />
+              
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  type="search"
+                  placeholder="Search products..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                  data-testid="search-input"
+                />
               </div>
             </div>
           </div>
         </header>
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {!searchQuery && recommendedProducts.length > 0 && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">Recommended for You</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {recommendedProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="mb-8">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Discover Quality Products
+              {searchQuery ? `Search Results for "${searchQuery}"` : "Discover Quality Products"}
             </h2>
-            <p className="text-gray-600 mb-6">
-              Explore our carefully curated collection of products across various categories.
-              All items feature authentic customer reviews and ratings to help you make informed decisions.
-            </p>
+            {!searchQuery && (
+              <p className="text-gray-600 mb-6">
+                Explore our carefully curated collection of products across various categories.
+                All items feature authentic customer reviews and ratings to help you make informed decisions.
+              </p>
+            )}
 
             <div className="flex flex-col sm:flex-row gap-4 mb-6">
               <div className="flex-1">
@@ -209,6 +256,7 @@ export function ProductListingPage() {
               <Button
                 onClick={() => setSelectedCategory("all")}
                 className="mt-4"
+                data-testid="view-all-products"
               >
                 View All Products
               </Button>

@@ -1,8 +1,10 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, ShoppingCart } from "lucide-react";
+import { Star, ShoppingCart, Heart } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
+import { useFavorites } from "@/contexts/FavoritesContext";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
 
 export interface Product {
   id: number;
@@ -23,13 +25,26 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { toggleFavorite, isFavorite } = useFavorites();
   const { toast } = useToast();
+  const isProductFavorite = isFavorite(product.id);
 
   const handleAddToCart = () => {
     addToCart(product);
     toast({
       title: "Added to cart",
       description: `${product.title} has been added to your cart.`,
+      duration: 2000,
+    });
+  };
+
+  const handleToggleFavorite = () => {
+    toggleFavorite(product);
+    toast({
+      title: isProductFavorite ? "Removed from favorites" : "Added to favorites",
+      description: isProductFavorite 
+        ? `${product.title} has been removed from your favorites.`
+        : `${product.title} has been added to your favorites.`,
       duration: 2000,
     });
   };
@@ -88,6 +103,17 @@ export function ProductCard({ product }: ProductCardProps) {
         <Badge className="absolute top-2 right-2 bg-white text-gray-800 hover:bg-white">
           {product.category}
         </Badge>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-2 left-2 bg-white/90 hover:bg-white"
+          onClick={handleToggleFavorite}
+          data-testid={`favorite-${product.id}`}
+        >
+          <Heart 
+            className={`h-5 w-5 ${isProductFavorite ? 'fill-red-500 text-red-500' : 'text-gray-600'}`}
+          />
+        </Button>
       </div>
       
       <CardContent className="flex-1 p-4 flex flex-col">
