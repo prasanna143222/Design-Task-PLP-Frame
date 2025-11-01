@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CartDrawer } from "@/components/CartDrawer";
 
 const fetchProducts = async (): Promise<Product[]> => {
   const response = await fetch("/api/products");
@@ -118,11 +119,14 @@ export function ProductListingPage() {
                   Product Collection
                 </h1>
               </div>
-              {products && (
-                <p className="text-sm text-gray-600 hidden sm:block">
-                  {filteredAndSortedProducts.length} products available
-                </p>
-              )}
+              <div className="flex items-center gap-4">
+                {products && (
+                  <p className="text-sm text-gray-600 hidden sm:block">
+                    {filteredAndSortedProducts.length} products available
+                  </p>
+                )}
+                <CartDrawer />
+              </div>
             </div>
           </div>
         </header>
